@@ -145,7 +145,7 @@ jobs:
           # Release x64 wheels contain CUDA; ARM64 and macOS remain CPU-only.
           CIBW_CONFIG_SETTINGS: ${{ (matrix.platform == 'windows-x64' || matrix.platform == 'linux-x64') && 'cmake.define.GFFX_BUILD_PYTORCH=ON cmake.define.GFFX_ENABLE_CUDA=ON' || 'cmake.define.GFFX_BUILD_PYTORCH=ON' }}
           # Exact digest of the CUDA 12.9 manylinux 2.28 image validated in the Linux build pilot.
-          CIBW_MANYLINUX_X86_64_IMAGE: ${{ matrix.platform == 'linux-x64' && 'quay.io/manylinux_cuda/manylinux_2_28_x86_64_cuda12_9@sha256:d47cabc113c296d832677757f34b3fcd355d107445ecfccedde847f6360f047c' || '' }}
+          CIBW_MANYLINUX_X86_64_IMAGE: ${{ matrix.platform == 'linux-x64' && 'quay.io/manylinux_cuda/manylinux_2_28_x86_64_cuda12_9@sha256:428a706bb8980a208155643b20023d518cc00f25bcd693f26e86736e4a292039' || '' }}
           CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
             auditwheel repair --exclude libc10.so --exclude libtorch.so
             --exclude libtorch_cpu.so --exclude libcuda.so.1 --exclude libcuda.so

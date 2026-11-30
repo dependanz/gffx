@@ -408,7 +408,7 @@ def validate_workflows(root: Path) -> list[str]:
         "tools/release_runner_preflight.py",
         "compute-sanitizer",
         "GFFX_ENABLE_CUDA=ON",
-        "quay.io/manylinux_cuda/manylinux_2_28_x86_64_cuda12_9@sha256:d47cabc113c296d832677757f34b3fcd355d107445ecfccedde847f6360f047c",
+        "quay.io/manylinux_cuda/manylinux_2_28_x86_64_cuda12_9@sha256:428a706bb8980a208155643b20023d518cc00f25bcd693f26e86736e4a292039",
         "libgffx_cuda12.so",
         "gffx_cuda12.dll",
         "tools/rc_candidate_receipt.py create",

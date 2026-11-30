@@ -227,7 +227,7 @@ def test_release_candidate_blocks_without_real_cuda_and_exact_commit() -> None:
     assert "name: rc-candidate-receipt" in rc
     assert "needs: build-artifacts" in rc
     assert "needs: [verify-artifacts, artifact-tests]" in rc
-    pinned = "sha256:d47cabc113c296d832677757f34b3fcd355d107445ecfccedde847f6360f047c"
+    pinned = "sha256:428a706bb8980a208155643b20023d518cc00f25bcd693f26e86736e4a292039"
     assert pinned in rc and pinned in preview
     assert "manylinux_2_28_x86_64_cuda12_9:latest" not in preview
 
