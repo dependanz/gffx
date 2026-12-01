@@ -1,26 +1,20 @@
 # Installing GFFX
 
-## Published release: 0.2.1 (Windows x64 only)
+## Published release: 0.2.2 (Windows, Linux, macOS)
 
-The currently published GFFX 0.2.1 distribution has a Windows x64 wheel for
-ordinary-GIL CPython 3.10–3.14. Linux and macOS users cannot install its new
-scene API through that release. Historical Windows instructions remain:
+**GFFX 0.2.2 is published on [PyPI](https://pypi.org/project/gffx/0.2.2/).**
+Use a supported CPython 3.10–3.14 runtime on a supported platform.
+The previous 0.2.1 release provided a Windows x64 wheel; 0.2.2 expands
+the binary distribution to Linux and Apple Silicon macOS.
 
-```powershell
-python -m pip install "gffx==0.2.1"
-python -m gffx.examples.cornell_box
-```
+## Supported 0.2.2 binary wheels
 
-The inherited 0.1.x API is unrelated to the new renderer.
-
-## Cross-platform 0.2.2 candidate (not yet published)
-
-GFFX 0.2.2 targets **binary wheels** for these exact supported platforms:
+GFFX 0.2.2 publishes **binary wheels** for these platforms:
 
 | Platform | CPU installation | Native GFFX GPU provider |
 | --- | --- | --- |
-| Windows x86-64 | yes | NVIDIA CUDA 12, subject to hardware qualification |
-| Linux x86-64, glibc 2.28+ | yes | NVIDIA CUDA 12, subject to hardware qualification |
+| Windows x86-64 | yes | NVIDIA CUDA 12 (optional; hardware-dependent) |
+| Linux x86-64, glibc 2.28+ | yes | NVIDIA CUDA 12 (optional; hardware-dependent) |
 | Linux aarch64, glibc 2.28+ | yes | no (CPU only in this release) |
 | macOS 14+, Apple Silicon arm64 | yes | no (CPU only in this release) |
 
@@ -28,7 +22,7 @@ macOS Intel, musllinux (including Alpine), FreeBSD and other Unix targets are
 not part of the 0.2.2 binary distribution contract. In particular, neither
 macOS CUDA nor Metal/MPS kernels are implemented in this release.
 
-**Only after 0.2.2 is published to PyPI**, ordinary users will install with:
+**Install from PyPI** with:
 
 ```bash
 python -m pip install "gffx==0.2.2"
@@ -71,14 +65,19 @@ python -m pip install "gffx==0.2.2"
 Installing GFFX does not automatically discover NVIDIA hardware and switch
 PyTorch indexes; pip cannot express that choice in package metadata.
 
-The current Linux CUDA build pilot was produced using a CUDA 12.9 toolkit.
-Its actual driver compatibility floor must be qualified on NVIDIA hardware
-before 0.2.2 release. The older Windows 0.2.1 provider has its own recorded
-hardware evidence in [the prior release policy](RELEASE_POLICY_0_2_1.md).
+The published Linux x64 CUDA provider was built with CUDA Toolkit 12.9 PTX.
+A native Linux Tesla T4 in Google Colab loaded that provider and rendered a
+512×512 Cornell-box scene on `cuda:0` using PyTorch 2.14.1+cu130.
+This is bounded evidence for that Colab environment; not all Linux GPUs, driver
+versions, or CUDA operations have been independently qualified. The Windows
+release wheel also passed real-device tests and Compute Sanitizer.
+See [0.2.2 release evidence](RELEASE_0_2_2.md).
+The older Windows 0.2.1 provider has its own recorded hardware evidence in
+[the prior release policy](RELEASE_POLICY_0_2_1.md).
 
-### Source installation for contributors before PyPI publication
+### Source installation for contributors
 
-Build the candidate source from an exact commit, not a moving release name.
+Build source from an exact commit (or pinned release tag), not a moving branch.
 Use a Python/PyTorch version in the declared support range. The default
 source configuration is CPU/native-only and does not build the optional
 PyTorch adapter; a scene-capable source install must request it:
@@ -91,8 +90,7 @@ python -m pip install --no-build-isolation --no-deps \
 ```
 
 For CUDA provider builds, `GFFX_ENABLE_CUDA=ON` additionally requires the
-CUDA toolkit and supported platform. Experimental source installs are not
-equivalent to the qualified final wheel.
+CUDA toolkit and supported platform. Experimental source installs are not equivalent to the qualified published wheel.
 
 For the candidate's release admission procedure, see
 [MULTIPLATFORM_RELEASE_ADMISSION.md](MULTIPLATFORM_RELEASE_ADMISSION.md).
