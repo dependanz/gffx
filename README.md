@@ -1,21 +1,38 @@
 # GFFX
 
-## Next release candidate: 0.2.2 (not yet published)
+## Latest release: 0.2.2 (published December 1, 2026)
 
-The 0.2.2 candidate targets installable `cp310-abi3` wheels for Windows x64,
-Linux x64 and ARM64 (glibc 2.28+), and macOS 14+ Apple Silicon. Windows/Linux
-x64 candidate wheels include the optional NVIDIA CUDA provider; macOS and Linux
-ARM64 are CPU-only for this release. Native CUDA and the full 100-environment
-release matrix must pass before publishing. See
-[cross-platform release admission](docs/MULTIPLATFORM_RELEASE_ADMISSION.md)
-and [installation status](docs/INSTALLATION.md).
+**GFFX 0.2.2 is available on [PyPI](https://pypi.org/project/gffx/0.2.2/).**
+It provides `cp310-abi3` binary wheels for Windows x86-64, Linux x86-64 and ARM64
+(glibc 2.28+ is the tested/documented floor), and macOS 14+ Apple Silicon.
+The release supports CPython 3.10–3.14 and PyTorch 2.10.0–2.14.1.
 
-This candidate also adds `gffx.image.to_display()` for consistent ACES-style
-notebook previews and PNG color export. The currently public PyPI 0.2.1 wheel
-remains **Windows-only** until the candidate is qualified and uploaded.
+```bash
+python -m pip install "gffx==0.2.2"
+python -m gffx.examples.cornell_box
+```
 
+Windows and Linux x86-64 wheels include an optional, lazily loaded NVIDIA CUDA 12
+provider; Linux ARM64 and macOS ARM64 are CPU targets. GPU use requires compatible
+NVIDIA hardware, driver and CUDA-enabled PyTorch. The exact 0.2.2 release was
+qualified by the [RC #5 workflow](https://github.com/dependanz/gffx/actions/runs/46534746464)
+(four wheels, one source archive, 100 installed-wheel compatibility environments,
+and real Windows NVIDIA device testing), then [published by the protected workflow](https://github.com/dependanz/gffx/actions/runs/46712999268).
+Supplemental Google Colab Tesla T4 tests showed Linux wheel installation, CUDA
+provider loading, and a 512×512 Cornell-box render on `cuda:0`; those are
+bounded hardware observations, not a blanket Linux GPU or performance guarantee.
 
-## Simple scene API — 0.2.1
+Version 0.2.2 also adds `gffx.image.to_display()` for consistent differentiable
+ACES-style previews and PNG color conversion. Studio/renderer performance
+optimizations, Blender-comparable throughput and general real-time rendering
+are **not** part of this release's qualified contract.
+
+See [installation](docs/INSTALLATION.md),
+[release evidence](docs/RELEASE_0_2_2.md),
+[support boundaries](docs/SUPPORT_STATUS.md), and
+[release admission policy](docs/MULTIPLATFORM_RELEASE_ADMISSION.md).
+
+## Simple scene API — 0.2.1 and newer
 
 A user scene should declare objects, lights and a camera, then render and save.
 The new [22-line Cornell box example](examples/cornell_box.py) imports only gffx;
@@ -130,7 +147,7 @@ what is locally tested and what remains outside this slice.
   faces, or image decoding.** `render.texture` samples a tensor the caller already holds; it opens
   no file.
 - **Support claims are per combination and measured, not inherited.** See
-  [measured evidence versus support targets](https://github.com/dependanz/gffx/blob/m1-camera/docs/SUPPORT_STATUS.md) before depending on a
+  [measured evidence versus support targets](https://github.com/dependanz/gffx/blob/main/docs/SUPPORT_STATUS.md) before depending on a
   platform, Python version, or accelerator.
 
 ## What it looks like
@@ -152,28 +169,21 @@ More figures, with what each one demonstrates, in [`docs/showcase/`](https://git
 
 ## Install and inspect
 
-The 0.2.1 distribution is one Windows x64 wheel with the native CPU core and
-lazy CUDA provider. It adds the short scene API and automatically installs the
-bounded Torch runtime (fresh default 2.14.1; existing compatible CUDA is retained):
+The latest published release is GFFX 0.2.2. On a supported platform, use
+`pip install gffx` for the latest version, or pin it for reproducibility:
 
-```powershell
-python -m pip install gffx
+```bash
+python -m pip install "gffx==0.2.2"
 python -m gffx.examples.cornell_box
 ```
 
-The example is shipped in the wheel. Its `auto` device selects usable CUDA,
-otherwise CPU. On Windows fresh default PyPI Torch is CPU-only; a GPU environment
-can install in one command using the official CUDA index:
-
-```powershell
-python -m pip install gffx --extra-index-url https://download.pytorch.org/whl/cu126
-```
-
-An existing compatible CUDA Torch is retained. Pip cannot detect GPU hardware
-to choose a dependency index. GPU use needs a supported NVIDIA driver/device;
-no compiler/toolkit is required. See [installation](docs/INSTALLATION.md) and
-[the exact release boundary](docs/RELEASE_POLICY_0_2_1.md). CUDA/scene rendering
-retain their experimental scope. Older published versions keep their own policy.
+The bundled Cornell-box example uses `auto` device selection: usable
+GFFX CUDA and CUDA-enabled PyTorch select the NVIDIA GPU; otherwise the CPU
+is selected. A CUDA toolkit or compiler is not needed to install a wheel.
+For GPU-specific PyTorch wheels, follow the
+[official PyTorch installation guidance](https://pytorch.org/get-started/locally/);
+`pip` cannot automatically choose a CUDA framework by detecting your GPU.
+See [platform and accelerator limits](docs/INSTALLATION.md).
 
 The stable entry point is always:
 
@@ -191,10 +201,10 @@ Do not call the full CUDA capability probe from a real-time frame or audio callb
 
 ## Documentation
 
-- [Installation and optional components](https://github.com/dependanz/gffx/blob/m1-camera/docs/INSTALLATION.md)
+- [Installation and optional components](https://github.com/dependanz/gffx/blob/main/docs/INSTALLATION.md)
 - [Source and native builds](https://github.com/dependanz/gffx/blob/m1-camera/docs/BUILDING.md)
 - [Dependency and vendoring policy](https://github.com/dependanz/gffx/blob/m1-camera/docs/DEPENDENCIES.md)
-- [Measured evidence versus support targets](https://github.com/dependanz/gffx/blob/m1-camera/docs/SUPPORT_STATUS.md)
+- [Measured evidence versus support targets](https://github.com/dependanz/gffx/blob/main/docs/SUPPORT_STATUS.md)
 - [Isolated CUDA provider recipes](https://github.com/dependanz/gffx/blob/m1-camera/docs/CUDA_PLUGIN_BUILD.md)
 - [The CUDA hardware test lane](https://github.com/dependanz/gffx/blob/m1-camera/docs/CUDA_HARDWARE_LANE.md)
 - [Capability figures and how they are generated](https://github.com/dependanz/gffx/blob/m1-camera/docs/showcase/)
