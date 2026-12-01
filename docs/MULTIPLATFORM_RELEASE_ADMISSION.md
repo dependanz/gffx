@@ -1,4 +1,4 @@
-# Cross-platform stable release admission (proposed for 0.2.2 onward)
+# Cross-platform stable release admission (adopted for 0.2.2 onward)
 
 ## Publication invariant
 
@@ -57,68 +57,38 @@ a CUDA package would not supply it.
 9. Confirm PyPI exposes every intended wheel, and perform public-index installation
    smoke tests in disposable target-platform environments.
 
-The inventory gate in this initial change does **not** connect to PyPI publishing.
-It must be made a non-bypassable prerequisite of a future version-neutral publication
-workflow together with the actual test results. In particular, the old
-'.github/workflows/publish-alpha.yml' is hard-coded to version 0.2.1 and a Windows-only
-release artifact; it must not be reused as-is for 0.2.2.
+The inventory gate and exact-source RC receipt are enforced by the manual
+`publish-multiplatform.yml` workflow. The legacy `publish-alpha.yml`
+is version-specific and must not be reused for 0.2.2.
 
-## Release-candidate progress and remaining gates (November 11, 2026)
+## Completed 0.2.2 release qualification (December 1, 2026)
 
-The exact installed CPU/PyTorch wheels have already passed on Windows x64,
-Linux x64, Linux ARM64 and macOS ARM64, including Cornell-box rendering,
-display/PNG pixel parity and uninstall. The Linux CUDA wheel pilot has passed
-NVCC compilation, auditwheel repair, ABI inspection and provider-payload checks.
-The pilot does **not** establish real NVIDIA device correctness.
+- Stable tag: `v0.2.2`, pointing to source
+  `26613de0feffd542550e6d2cdee77827bc3b2a3c`.
+- [RC #5](https://github.com/dependanz/gffx/actions/runs/46534746464):
+  four wheels and one source archive; all 100 installed-wheel compatibility
+  environments; real Windows NVIDIA CTests (60/60), Compute Sanitizer
+  (two zero-error memchecks), and installed Windows CUDA provider loading.
+- Linux x64 CUDA wheel was built with the pinned CUDA 12.9 manylinux image
+  and passed installed-wheel checks. A subsequent direct Google Colab T4
+  test exercised native Linux CUDA provider loading and scene rendering.
+  This does not establish blanket compatibility across Linux GPU drivers.
+- [Protected PyPI upload](https://github.com/dependanz/gffx/actions/runs/46712999268):
+  separate owner-approved OIDC publishing job; no rebuilding after the
+  artifact receipt was approved.
+- The five public PyPI file hashes were independently checked against RC #5.
+  See [release evidence](RELEASE_0_2_2.md).
 
-The RC workflow now selects an **exact 40-character source commit SHA**, rather
-than a moving branch. The Windows x64 CUDA wheel is built on the approved
-self-hosted NVIDIA runner, behind the 'cuda-hardware' protection environment,
-and must pass native device tests and compute-sanitizer before upload. Linux
-x64 uses a CUDA 12.9 manylinux 2.28 build image pinned to its validated
-SHA-256 digest; ARM64 and macOS CPU builds remain GPU-independent.
+## Publication workflow and remaining assurance
 
-Runner setup and owner-controlled registration procedures are in
-[RELEASE_RUNNERS_0_2_2.md](RELEASE_RUNNERS_0_2_2.md).
+`publish-multiplatform.yml` is manual and owner-restricted. Its unprivileged
+preflight verifies the stable tag's checked-out source SHA, successful RC run,
+version metadata, SHA-256 receipt and Windows NVIDIA device report. A separate
+protected `pypi` OIDC job uploads the previously qualified bytes without
+checking out or executing candidate code.
 
-The candidate **does not** require an independent native-Linux NVIDIA runner for
-0.2.2. It still requires the protected Windows GPU wheel-build/device gate,
-the exact Linux x64 CUDA-provider wheel payload and hosted Linux tests, the
-complete four-wheel + source archive bundle, and the 100-environment
-installed-wheel compatibility matrix. The manually dispatched candidate
-produces a revision/run-bound receipt and never publishes to PyPI.
-There is no PyPI publishing step in this workflow.
-
-## Owner-controlled publication workflow
-
-The proposed publish-multiplatform.yml workflow is owner-only and manually
-triggered with a stable tag and RC run ID. Its unprivileged preflight verifies
-the matching version and source SHA, a fully successful RC run, the SHA-256
-receipt for all candidate artifacts, and Windows/Linux NVIDIA device reports.
-
-A separate pypi-environment-gated OIDC job uploads only those exact approved
-artifacts, without checking out or executing candidate source code. Deployment
-still requires protecting the pypi environment with required owner review,
-registering this new workflow as a PyPI Trusted Publisher, and protecting main
-and release tags. Nothing has been uploaded or approved by this PR.
-
-Remaining work before releasing 0.2.2:
-
-- Supervise and qualify the existing protected Windows NVIDIA runner, including
-  CUDA 12.x NVCC, CMake, Compute Sanitizer, and sufficient disk space; execute the RC.
-  Dedicated native-Linux NVIDIA and native-Mac hardware lanes are post-0.2.2 assurance.
-- Document the supported CUDA driver/toolkit compatibility floor conservatively.
-  The Linux build uses CUDA 12.9 PTX; the tested WSL2 configuration is evidence,
-  not a blanket guarantee for earlier native Linux drivers
-- Run and retain every supported Python/PyTorch artifact test, including
-  qualification of the declared PyTorch 2.14.1 upper boundary
-- Configure and qualify the new version-neutral trusted publisher, retiring
-  the hard-coded 0.2.1-only publication workflow after review
-- Set release version 0.2.2 and update version-specific metadata and tests;
-  confirm public-index installation on all supported systems and Colab
-- Maintain hosted macOS ARM64 CPU wheel testing; independent native-Mac hardware
-  testing and macOS Intel qualification can follow later. Metal/MPS acceleration
-  is separate from NVIDIA CUDA
-
-Until these conditions are satisfied, the existence of a CI matrix or a local wheel is
-not evidence that a cross-platform GFFX release is ready.
+Independent native-Linux GPU numerical/gradient qualification, broader driver
+floor mapping, dedicated native-Mac tests and renderer performance profiling
+remain useful follow-ups. Linux ARM64 and macOS ARM64 continue as CPU-only
+release targets. Such future work must not retroactively broaden the bounded
+0.2.2 release contract.
