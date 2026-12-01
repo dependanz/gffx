@@ -24,19 +24,21 @@ persistence disabled. Build and smoke provenance is retained as workflow artifac
 
 ## Protected stable publication
 
-The new publish-multiplatform.yml is manually dispatched by the repository owner
+The publish-multiplatform.yml workflow is manually dispatched by the repository owner
 with an immutable stable tag and successful package-foundation-rc run ID.
 A read-only preflight verifies every wheel/sdist hash, its source/RC receipt,
-and the Windows and Linux NVIDIA device reports. The separate OIDC publishing
+and the Windows NVIDIA device report; independent Linux GPU qualification remains optional. The separate OIDC publishing
 job uploads only approved bytes, without executing candidate source code.
 
-Before using it, configure GitHub's pypi environment with required owner-review
-protection, and register publish-multiplatform.yml with that environment as a
-Trusted Publisher for the gffx project on PyPI. These account settings cannot
-be applied by a PR alone; no automatic tag/release/branch trigger is enabled.
+For GFFX 0.2.2, GitHub's `pypi` environment required owner approval, and
+`publish-multiplatform.yml` was registered as a PyPI Trusted Publisher.
+There is no automatic tag/release/branch publication trigger.
 
-The RC remains blocked until protected real NVIDIA runners pass the hardware
-gates and all 100 supported platform/Python/PyTorch environments are green.
+[RC #5](https://github.com/dependanz/gffx/actions/runs/46534746464)
+and the [protected PyPI upload](https://github.com/dependanz/gffx/actions/runs/46712999268)
+completed successfully on the exact `v0.2.2` source commit.
+Future releases must pass their own exact-source qualification and owner
+publishing approvals.
 
 ## Local policy checks
 
